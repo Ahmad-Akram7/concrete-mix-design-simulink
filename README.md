@@ -1,261 +1,134 @@
-<div align="center">
+# Concrete Mix Design — MATLAB/Simulink Model
 
-<img src="https://img.shields.io/badge/MATLAB-Simulink-0076A8?style=for-the-badge&logo=mathworks&logoColor=white"/>
-<img src="https://img.shields.io/badge/Standard-ACI%20211.1-FF6B35?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/Domain-Civil%20Engineering-2E8B57?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge"/>
+A block-based academic project for exploring a simplified concrete proportioning workflow using MATLAB and Simulink. The model links strength, workability, aggregate properties, and absolute-volume calculations so users can follow how selected inputs affect estimated constituent quantities.
 
-<br><br>
+> **Scope and engineering status**
+>
+> This repository should be treated as an educational model, not a verified concrete mix-design package. The embedded lookup values are a limited dataset and do not establish full compliance with ACI 211.1, ACI 318, or a project specification. Do not use its outputs to batch concrete for construction without checking the governing standard, testing the actual materials, completing trial batches, and obtaining approval from the responsible engineer.
 
-# 🏗️ Concrete Mix Design — Simulink Model
-### *ACI 211.1 | Automated, Visual, and Blazing Fast*
+## What the model demonstrates
 
-**Stop doing mix design by hand. Let Simulink do the math.**
+1. Select a target compressive-strength value and obtain a water–cement ratio from the model's lookup data.
+2. Select slump and nominal maximum aggregate size to obtain an estimated mixing-water content.
+3. Calculate cement content from water content and the selected water–cement ratio.
+4. Estimate coarse-aggregate quantity from aggregate size and sand fineness modulus.
+5. Use an absolute-volume balance to estimate the fine-aggregate quantity.
 
-[📖 Read the Docs](#-methodology) · [🚀 Get Started](#-getting-started) · [🤝 Contribute](#-contributing) · [⭐ Star this repo](#)
+The model is organized around Simulink lookup tables, arithmetic blocks, and a fine-aggregate calculation subsystem.
 
-<br>
+## Model inputs
 
----
+| Input | Example / supported values documented here |
+|---|---|
+| Target strength | 25, 35, or 45 MPa |
+| Slump | 25–50 mm or 75–100 mm lookup categories |
+| Nominal maximum aggregate size | 10, 20, or 40 mm |
+| Fine-aggregate fineness modulus | 2.40, 2.60, or 2.80 |
+| Cement specific gravity | 3.15 in the example scenarios |
+| Fine-aggregate specific gravity | 2.65 in the example scenarios |
+| Coarse-aggregate specific gravity | 2.70 in the example scenarios |
+| Coarse-aggregate dry-rodded unit weight | 1600 kg/m³ in the example scenarios |
+| Entrapped air | 2% in the example scenarios |
 
-</div>
+The model's actual input blocks and lookup breakpoints are authoritative. Confirm them in the .slx file before using a value not listed above.
 
-## 🔥 Why This Project?
+## Lookup data documented in this project
 
-If you've ever sat down with ACI 211.1 and a calculator, you know the pain — cross-referencing tables, computing volumes, recalculating everything when one input changes. This model eliminates all of that.
+The current README records these simplified values. They are reproduced as project data, not certified reproductions of the complete ACI tables.
 
-Built in **MATLAB Simulink**, this tool automates the full ACI 211.1 concrete mix design workflow in a clean, block-based visual environment. Change a single input — slump, target strength, aggregate size — and every downstream value updates *instantly*.
+### Estimated mixing water (kg/m³)
 
-```
-💡 Designed for civil engineering students, researchers, and practicing engineers
-   who want fast, reliable, and reproducible concrete mix designs.
-```
+| Slump | 10 mm aggregate | 20 mm aggregate | 40 mm aggregate |
+|---|---:|---:|---:|
+| 25–50 mm | 215 | 190 | 175 |
+| 75–100 mm | 225 | 205 | 185 |
 
----
+### Water–cement ratio lookup
 
-## ✨ Key Features
+| Target strength (MPa) | Water–cement ratio |
+|---:|---:|
+| 25 | 0.65 |
+| 35 | 0.52 |
+| 45 | 0.42 |
 
-- ⚡ **Instant recalculation** — Tweak any input and all outputs update in real time
-- 📐 **Full ACI 211.1 compliance** — Water content, w/c ratio, and aggregate volumes sourced directly from ACI tables
-- 🧱 **3 validated concrete grades** — M25, M35, and M45 scenarios included out of the box
-- 🔬 **Absolute Volume Method** — Fine aggregate calculation encapsulated in a dedicated subsystem
-- 🧩 **Modular architecture** — Clean, readable block layout organized left-to-right
-- 📊 **2-D Lookup Tables** — ACI table data baked directly into the model, no external files needed
-- 🎓 **Perfect for learning** — Ideal for coursework, labs, and understanding how mix design actually works
+### Coarse-aggregate volume fraction
 
----
+| Nominal maximum aggregate size | FM 2.40 | FM 2.60 | FM 2.80 |
+|---|---:|---:|---:|
+| 10 mm | 0.50 | 0.48 | 0.46 |
+| 20 mm | 0.66 | 0.64 | 0.62 |
+| 40 mm | 0.75 | 0.73 | 0.71 |
 
-## 📸 Model Architecture
+These reduced lookup tables omit important parts of a full mixture-proportioning process. Do not extrapolate beyond their listed categories or assume interpolation, durability adjustments, or trial-batch corrections are implemented unless confirmed in the model.
 
-> *The model is organized left-to-right: Inputs → ACI Logic (Lookup Tables + Subsystems) → Outputs*
+## Core relationship
 
-***
-<img width="916" height="493" alt="image" src="https://github.com/user-attachments/assets/e6281e29-0630-4295-98f7-e7adf1398e6d" />
+The documented cement-content relationship is:
 
-***
+~~~
+Cement content = Mixing-water content / Water–cement ratio
+~~~
 
----
+The fine-aggregate estimate is obtained from the remaining absolute volume after accounting for water, cement, coarse aggregate, and the selected air content. Check the exact implementation, units, and conversion factors against the Simulink blocks.
 
-## 🚀 Getting Started
+## Example scenarios
 
-### Prerequisites
+The original project describes three demonstration scenarios: M25, M35, and M45. Their displayed outputs are illustrative model runs, not independently verified design results. Re-run the model in the target MATLAB/Simulink version and compare each output against a hand calculation before using the examples as teaching or validation material.
 
-- MATLAB R2020b or later
-- Simulink (base package)
+## Requirements
 
-### Installation
+- MATLAB (the original project documentation specifies R2020b or later).
+- Simulink.
 
-```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/concrete-mix-design-simulink.git
+## Open and run
 
-# Open MATLAB and navigate to the project folder
-cd concrete-mix-design-simulink
-```
+1. Clone the repository:
 
-### Running the Model
+   ~~~bash
+   git clone https://github.com/Ahmad-Akram7/concrete-mix-design-simulink.git
+   cd concrete-mix-design-simulink
+   ~~~
 
-```matlab
-% Open the model
-open('ConcreteMixDesign.slx')
+2. Open MATLAB and set the current folder to the repository directory.
+3. Open the supplied Simulink model file. The original instructions refer to ConcreteMixDesign.slx; confirm the exact filename in the repository if it differs.
+4. Review the Constant blocks and lookup-table breakpoints.
+5. Run the model and inspect the output Display blocks.
+6. Change one input at a time and check whether the resulting quantities behave as expected.
 
-% Set your inputs in the Constant blocks:
-%   - Target_Strength_MPa  (e.g., 25, 35, 45)
-%   - Slump_mm             (e.g., 50 or 100)
-%   - Max_Agg_Size_mm      (10, 20, or 40)
-%   - Fineness_Modulus     (2.40, 2.60, or 2.80)
+## Engineering checks still required
 
-% Hit Run (Ctrl+T) — results appear in the Display blocks instantly
-```
+Before this model could support professional mix-design work, it would need, at minimum:
 
----
+- Verified source tables and documented interpolation rules from the governing edition of ACI 211.1.
+- Actual aggregate sieve analysis, grading, moisture, absorption, specific gravity, and unit-weight test results.
+- Exposure-class and durability checks, including the specified maximum water–cementitious-material ratio and minimum cementitious content where applicable.
+- Explicit treatment of air-entraining and water-reducing admixtures, supplementary cementitious materials, and other binder combinations.
+- Yield reconciliation, trial-batch adjustments, and documented fresh- and hardened-concrete test results.
+- Independent calculation checks, boundary-condition tests, and versioned verification records.
 
-## 📐 Methodology
+The project does not currently document all of these checks. Its outputs are best used to study a simplified calculation sequence and Simulink model structure.
 
-The model implements the full **ACI 211.1** procedure as a sequential calculation chain:
+## Suggested next steps
 
-```
-Target Strength → w/c Ratio → Cement Content
-Slump + Agg. Size → Water Content ↗
-Agg. Size + FM → Coarse Agg. Volume → Coarse Agg. Mass
-Absolute Volume Method → Fine Aggregate Mass
-```
+- [ ] Add a calculation sheet showing each block's equation, units, lookup source, and assumptions.
+- [ ] Add automated test cases for every lookup point and boundary condition.
+- [ ] Compare model outputs with independent hand calculations.
+- [ ] Add material moisture and absorption corrections.
+- [ ] Add exposure and durability requirements from the project's governing specification.
+- [ ] Record trial-batch results and mix revisions.
+- [ ] Add a technical review record before describing the model as code-compliant.
 
-### Governing ACI Tables
+## References
 
-**Table 1 — Estimated Water Content (kg/m³)**
-| Slump (mm) | 10 mm Aggregate | 20 mm Aggregate | 40 mm Aggregate |
-|:----------:|:---------------:|:---------------:|:---------------:|
-| 25 – 50    | 215             | 190             | 175             |
-| 75 – 100   | 225             | 205             | 185             |
+The project refers to ACI 211.1 for mixture proportioning. Confirm the edition adopted by the project and consult the original publication for authoritative procedures and tables. ACI 318 and applicable ASTM test methods may also govern project durability, material testing, sampling, and acceptance.
 
-**Table 2 — Water-Cement Ratio vs. Compressive Strength**
-| f'c (MPa) | w/c Ratio |
-|:---------:|:---------:|
-| 45        | 0.42      |
-| 35        | 0.52      |
-| 25        | 0.65      |
+- [American Concrete Institute](https://www.concrete.org/)
+- [ASTM International — Cement and Concrete Standards](https://www.astm.org/products-services/standards-and-publications/standards/cement-standards-and-concrete-standards.html)
 
-**Table 3 — Volume of Coarse Aggregate per m³ of Concrete**
-| Max. Agg. Size | FM 2.40 | FM 2.60 | FM 2.80 |
-|:--------------:|:-------:|:-------:|:-------:|
-| 10 mm          | 0.50    | 0.48    | 0.46    |
-| 20 mm          | 0.66    | 0.64    | 0.62    |
-| 40 mm          | 0.75    | 0.73    | 0.71    |
+## Author
 
-**Cement content** is derived as:
-
-$$C = \frac{W}{(w/c)}$$
-
-**Fine aggregate** fills the remaining volume after subtracting water, cement, coarse aggregate, and 2% entrapped air from 1 m³.
-
----
-
-## 📊 Results & Verification
-
-All three scenarios share these common inputs:
-
-| Parameter | Value |
-|-----------|-------|
-| Max. Aggregate Size | 20 mm |
-| Fineness Modulus | 2.60 |
-| SG — Cement | 3.15 |
-| SG — Fine Aggregate | 2.65 |
-| SG — Coarse Aggregate | 2.70 |
-| Unit Weight (CA) | 1600 kg/m³ |
-| Entrapped Air | 2% |
+Ahmad Akram — [GitHub](https://github.com/Ahmad-Akram7)
 
 ---
 
-### 🟢 Scenario 1 — M25 Grade Concrete
-**Inputs:** Target Strength = 25 MPa · Slump = 100 mm
-
-| Component | Result |
-|-----------|--------|
-| 💧 Water | **205 kg/m³** |
-| 🏭 Cement | **315.4 kg/m³** |
-| 🪨 Coarse Aggregate | **1024 kg/m³** |
-| 🏖️ Fine Aggregate | **778.1 kg/m³** |
-
-***
-<img width="1000" height="666" alt="image" src="https://github.com/user-attachments/assets/97276999-6485-434c-910f-ebf324e17f58" />
-***
----
-
-### 🟡 Scenario 2 — M35 Grade Concrete
-**Inputs:** Target Strength = 35 MPa · Slump = 100 mm
-
-| Component | Result |
-|-----------|--------|
-| 💧 Water | **205 kg/m³** |
-| 🏭 Cement | **394.2 kg/m³** |
-| 🪨 Coarse Aggregate | **1024 kg/m³** |
-| 🏖️ Fine Aggregate | **690.6 kg/m³** |
-
-***
-<img width="975" height="453" alt="image" src="https://github.com/user-attachments/assets/c6598107-9d36-463c-9083-88cfaf0b3c31" />
-***
-
----
-
-### 🔴 Scenario 3 — M45 High-Strength Concrete
-**Inputs:** Target Strength = 45 MPa · Slump = 50 mm
-
-| Component | Result |
-|-----------|--------|
-| 💧 Water | **190 kg/m³** |
-| 🏭 Cement | **452.4 kg/m³** |
-| 🪨 Coarse Aggregate | **1024 kg/m³** |
-| 🏖️ Fine Aggregate | **658.5 kg/m³** |
-
-***
-<img width="975" height="431" alt="image" src="https://github.com/user-attachments/assets/c04e1620-a441-40d1-8d7b-c8f96bb7df59" />
-***
-
-> **Validation note:** As target strength increases, cement content rises and fine aggregate decreases — exactly as ACI 211.1 predicts. ✅
-
----
-
-## 🏛️ Simulink Block Architecture
-
-| Block Type | Library | Purpose |
-|-----------|---------|---------|
-| `Constant` | Sources | All design input parameters |
-| `2-D Lookup Table` | Lookup Tables | ACI Tables 1 & 3 |
-| `1-D Lookup Table` | Lookup Tables | ACI Table 2 (w/c ratio) |
-| `Divide` / `Product` | Math Operations | Cement & mass calculations |
-| `Sum` | Math Operations | Absolute volume summation |
-| `Subsystem` | Ports & Subsystems | Encapsulates fine aggregate logic |
-| `Display` | Sinks | Output: Water, Cement, CA, FA |
-
----
-
-## 🤝 Contributing
-
-Contributions are what make open source great. Here are some ideas to get you started:
-
-- 🔧 **Extend aggregate sizes** — Add support for 12.5 mm or 63 mm aggregates
-- 💨 **Add air-entrained concrete** — Implement the ACI 211.1 air-entrained water tables
-- 📈 **Add a dashboard scope** — Real-time plotting of proportions as inputs change
-- 🌍 **Metric/Imperial toggle** — Auto-convert between SI and US customary units
-- 🧪 **Additional standards** — IS 10262, BS 8500, or EN 206 mix design logic
-- 📄 **Report export** — Generate a PDF mix design summary from the Simulink outputs
-
-### How to Contribute
-
-```bash
-# 1. Fork the repo
-# 2. Create your feature branch
-git checkout -b feature/air-entrained-concrete
-
-# 3. Commit your changes
-git commit -m "Add air-entrained water content tables"
-
-# 4. Push and open a Pull Request
-git push origin feature/air-entrained-concrete
-```
-
-Please open an **Issue** first for major changes so we can discuss the approach.
-
----
-
-## 📚 References
-
-- **ACI 211.1-91** — *Standard Practice for Selecting Proportions for Normal, Heavyweight, and Mass Concrete*. American Concrete Institute.
-- MathWorks Simulink Documentation — [mathworks.com/products/simulink](https://www.mathworks.com/products/simulink.html)
-
----
-
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-<div align="center">
-
-**If this project saved you time, please consider giving it a ⭐**
-
-*Built with ❤️ for the civil engineering community*
-
-</div>
+**Portfolio note:** This is an academic MATLAB/Simulink project. It demonstrates a calculation workflow; it is not a substitute for a complete, reviewed, project-specific concrete mix design.
